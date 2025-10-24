@@ -15,6 +15,7 @@ function Router() {
     <Switch>
       <Route path="/" component={Dashboard} />
       <Route path="/builder" component={FormBuilder} />
+      <Route path="/builder/:id" component={FormBuilder} />
       <Route path="/form/:id" component={FormViewer} />
       <Route path="/responses/:id" component={Responses} />
       <Route component={NotFound} />

@@ -35,6 +35,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/forms/:id", async (req, res) => {
+    try {
+      const validatedData = insertFormSchema.parse(req.body);
+      const form = await storage.updateForm(req.params.id, validatedData);
+      if (!form) {
+        return res.status(404).json({ message: "Form not found" });
+      }
+      res.json(form);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Invalid form data" });
+    }
+  });
+
   app.delete("/api/forms/:id", async (req, res) => {
     try {
       await storage.deleteForm(req.params.id);

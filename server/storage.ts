@@ -5,6 +5,7 @@ export interface IStorage {
   getAllForms(): Promise<Form[]>;
   getForm(id: string): Promise<Form | undefined>;
   createForm(form: InsertForm): Promise<Form>;
+  updateForm(id: string, form: InsertForm): Promise<Form | undefined>;
   deleteForm(id: string): Promise<void>;
   
   getAllResponses(): Promise<Response[]>;
@@ -37,11 +38,28 @@ export class MemStorage implements IStorage {
     const form: Form = {
       ...insertForm,
       id,
+      description: insertForm.description || null,
       createdAt: now,
       updatedAt: now,
     };
     this.forms.set(id, form);
     return form;
+  }
+
+  async updateForm(id: string, insertForm: InsertForm): Promise<Form | undefined> {
+    const existingForm = this.forms.get(id);
+    if (!existingForm) {
+      return undefined;
+    }
+    const updatedForm: Form = {
+      ...insertForm,
+      id,
+      description: insertForm.description || null,
+      createdAt: existingForm.createdAt,
+      updatedAt: new Date(),
+    };
+    this.forms.set(id, updatedForm);
+    return updatedForm;
   }
 
   async deleteForm(id: string): Promise<void> {

@@ -1,6 +1,6 @@
-import { useState } from "react";
-import { useLocation } from "wouter";
-import { useMutation } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
+import { useLocation, useParams } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { ArrowLeft, Plus, Trash2, GripVertical, FileText, ChevronDown, CheckSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,18 +9,33 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import type { FormField, InsertForm } from "@shared/schema";
+import type { FormField, InsertForm, Form } from "@shared/schema";
 import { nanoid } from "nanoid";
 
 export default function FormBuilder() {
+  const { id } = useParams<{ id?: string }>();
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [fields, setFields] = useState<FormField[]>([]);
   const [selectedFieldId, setSelectedFieldId] = useState<string | null>(null);
+
+  const { data: existingForm, isLoading } = useQuery<Form>({
+    queryKey: ["/api/forms", id],
+    enabled: !!id,
+  });
+
+  useEffect(() => {
+    if (existingForm) {
+      setTitle(existingForm.title);
+      setDescription(existingForm.description || "");
+      setFields(existingForm.fields);
+    }
+  }, [existingForm]);
 
   const createFormMutation = useMutation({
     mutationFn: async (data: InsertForm) => {
@@ -38,6 +53,27 @@ export default function FormBuilder() {
       toast({
         title: "Error",
         description: error.message || "Failed to create form",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const updateFormMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: string; data: InsertForm }) => {
+      return await apiRequest("PATCH", `/api/forms/${id}`, data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/forms"] });
+      toast({
+        title: "Success",
+        description: "Form updated successfully",
+      });
+      setLocation("/");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update form",
         variant: "destructive",
       });
     },
@@ -91,10 +127,33 @@ export default function FormBuilder() {
       });
       return;
     }
-    createFormMutation.mutate({ title, description, fields });
+
+    const formData = { title, description, fields };
+    
+    if (id) {
+      updateFormMutation.mutate({ id, data: formData });
+    } else {
+      createFormMutation.mutate(formData);
+    }
   };
 
   const selectedField = fields.find((f) => f.id === selectedFieldId);
+  const isPending = createFormMutation.isPending || updateFormMutation.isPending;
+
+  if (isLoading && id) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center">
+            <Skeleton className="h-8 w-32" />
+          </div>
+        </header>
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <Skeleton className="h-96 w-full" />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -119,10 +178,10 @@ export default function FormBuilder() {
             </Button>
             <Button
               onClick={handleSubmit}
-              disabled={createFormMutation.isPending}
-              data-testid="button-create"
+              disabled={isPending}
+              data-testid="button-save"
             >
-              {createFormMutation.isPending ? "Creating..." : "Create Form"}
+              {isPending ? (id ? "Updating..." : "Creating...") : (id ? "Update Form" : "Create Form")}
             </Button>
           </div>
         </div>

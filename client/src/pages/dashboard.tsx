@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
-import { Plus, FileText, BarChart3, Trash2, ExternalLink } from "lucide-react";
+import { Plus, FileText, BarChart3, Trash2, ExternalLink, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { formatDistanceToNow } from "date-fns";
 import type { Form, Response } from "@shared/schema";
 
@@ -34,12 +35,15 @@ export default function Dashboard() {
             </div>
             <h1 className="text-xl font-semibold">FormFlow</h1>
           </div>
-          <Link href="/builder">
-            <Button data-testid="button-create-form" className="gap-2">
-              <Plus className="h-4 w-4" />
-              Create Form
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Link href="/builder">
+              <Button data-testid="button-create-form" className="gap-2">
+                <Plus className="h-4 w-4" />
+                Create Form
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -139,6 +143,12 @@ export default function Dashboard() {
                   </p>
                 </CardContent>
                 <CardFooter className="flex gap-2 flex-wrap">
+                  <Link href={`/builder/${form.id}`}>
+                    <Button variant="outline" size="sm" className="gap-2" data-testid={`button-edit-${form.id}`}>
+                      <Pencil className="h-3 w-3" />
+                      Edit
+                    </Button>
+                  </Link>
                   <Link href={`/form/${form.id}`}>
                     <Button variant="outline" size="sm" className="gap-2" data-testid={`button-view-${form.id}`}>
                       <ExternalLink className="h-3 w-3" />
