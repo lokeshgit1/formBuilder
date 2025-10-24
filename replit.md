@@ -1,102 +1,223 @@
 # FormFlow - Form Builder & Response Management Application
 
 ## Overview
+FormFlow is a professional, enterprise-friendly form builder application that allows users to create custom forms, share them via links, and analyze responses through tables and charts. The application features a modern, polished UI with dark mode support.
 
-FormFlow is an enterprise-grade form builder and response management application that enables users to create custom forms, share them via links, and analyze responses through tables and charts. The application follows a Material Design-inspired aesthetic with Linear's typography discipline, emphasizing clarity, efficiency, and professional polish for productivity-focused workflows.
+## Current State
+The application is **fully functional** and ready for use. All core features have been implemented and tested end-to-end.
+
+## Features Implemented
+✅ **Form Creation & Management**
+- Create forms with custom title and description
+- Add three types of fields: Text Input, Select Dropdown, Checkbox
+- Mark fields as required
+- Edit existing forms (pre-fills all data)
+- Delete forms (cascades to responses)
+- Reorder fields with up/down controls
+
+✅ **Form Sharing & Submission**
+- Generate unique shareable links for each form
+- Public form submission page with clean, responsive design
+- Copy link functionality
+- Required field validation on submission
+- Success confirmation after submission
+
+✅ **Response Analytics**
+- Dashboard with stats: Total Forms, Total Responses, Average per Form
+- Table view showing all submissions with timestamps
+- Charts view with bar charts for select/checkbox fields
+- Response count badges on form cards
+
+✅ **User Experience**
+- Professional, enterprise-friendly UI using Shadcn components
+- Dark mode toggle (persisted in localStorage)
+- Theme toggle in header
+- Loading skeletons during data fetching
+- Toast notifications for success/error feedback
+- Empty states with helpful messages
+- Responsive design for mobile/tablet/desktop
+
+## Project Architecture
+
+### Technology Stack
+- **Frontend**: React 18, TypeScript, Wouter (routing), TanStack Query, Shadcn UI, Tailwind CSS
+- **Backend**: Express.js, TypeScript
+- **Data**: In-memory storage (MemStorage), Zod validation
+- **Charts**: Recharts library
+- **Date Formatting**: date-fns
+
+### Directory Structure
+```
+├── client/src/
+│   ├── components/
+│   │   ├── ui/              # Shadcn UI components
+│   │   ├── theme-provider.tsx
+│   │   └── theme-toggle.tsx
+│   ├── pages/
+│   │   ├── dashboard.tsx    # Main landing page with form list
+│   │   ├── form-builder.tsx # Create/edit forms
+│   │   ├── form-viewer.tsx  # Public form submission
+│   │   └── responses.tsx    # View responses & charts
+│   ├── lib/
+│   │   ├── queryClient.ts   # TanStack Query configuration
+│   │   └── utils.ts         # Utility functions
+│   ├── App.tsx              # Main app with routing
+│   └── index.css            # Global styles & theme
+├── server/
+│   ├── index.ts             # Express server setup
+│   ├── routes.ts            # API endpoints
+│   ├── storage.ts           # In-memory storage implementation
+│   └── vite.ts              # Vite dev server integration
+├── shared/
+│   └── schema.ts            # Shared types & Zod schemas
+└── design_guidelines.md     # UI/UX design specifications
+```
+
+### Data Models
+
+**Form**
+```typescript
+{
+  id: string;
+  title: string;
+  description: string | null;
+  fields: FormField[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+```
+
+**FormField**
+```typescript
+{
+  id: string;
+  type: "text" | "select" | "checkbox";
+  label: string;
+  required: boolean;
+  options?: string[]; // Only for select type
+}
+```
+
+**Response**
+```typescript
+{
+  id: string;
+  formId: string;
+  data: Record<string, any>;
+  submittedAt: Date;
+}
+```
+
+### API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /api/forms | Fetch all forms |
+| GET | /api/forms/:id | Fetch single form |
+| POST | /api/forms | Create new form |
+| PATCH | /api/forms/:id | Update existing form |
+| DELETE | /api/forms/:id | Delete form |
+| GET | /api/responses | Fetch all responses |
+| POST | /api/responses | Submit form response |
+
+### Routes
+
+| Path | Component | Description |
+|------|-----------|-------------|
+| / | Dashboard | Form list with stats |
+| /builder | FormBuilder | Create new form |
+| /builder/:id | FormBuilder | Edit existing form |
+| /form/:id | FormViewer | Public form submission |
+| /responses/:id | Responses | View responses & charts |
+
+## Key User Journeys
+
+### 1. Create a Form
+1. Navigate to Dashboard (/)
+2. Click "Create Form" button
+3. Enter form title and description
+4. Add fields using the left panel buttons
+5. Configure each field (label, required, options)
+6. Click "Create Form" to save
+7. Redirected to Dashboard with new form visible
+
+### 2. Edit a Form
+1. From Dashboard, click "Edit" on a form card
+2. Form builder loads with existing form data
+3. Modify title, description, or fields
+4. Click "Update Form" to save changes
+5. Redirected to Dashboard with updated form
+
+### 3. Submit a Response
+1. Share form link (/form/:id) with respondents
+2. Fill in all required fields
+3. Click "Submit Response"
+4. See success confirmation
+5. Option to submit another response
+
+### 4. View Analytics
+1. From Dashboard, click "Responses" on a form card
+2. **Table View**: See all responses in a sortable table
+3. **Charts View**: See bar charts for select/checkbox fields
+4. Navigate back to Dashboard
+
+## Design System
+The application follows professional enterprise design guidelines with:
+- **Colors**: Primary blue (#3B82F6), neutral grays, semantic colors
+- **Typography**: Inter font family, clear hierarchy (3xl → xs)
+- **Spacing**: Consistent 4px-based spacing scale
+- **Components**: All Shadcn UI components with custom theming
+- **Dark Mode**: Full support with proper contrast ratios
+- **Interactions**: Subtle hover/active states using elevation utilities
+
+## Development Notes
+
+### Running the Application
+```bash
+npm run dev
+```
+Server runs on port 5000 (accessible via Replit webview)
+
+### Storage
+Currently using **in-memory storage** (MemStorage). Data is lost on server restart. For production, implement a PostgreSQL-backed storage class following the IStorage interface.
+
+### Validation
+- Frontend: Zod schemas with react-hook-form
+- Backend: Zod schemas validate all incoming data
+- Required fields enforced on both client and server
+
+### Future Enhancements (Optional)
+- [ ] Persistent database storage (PostgreSQL)
+- [ ] User authentication and form ownership
+- [ ] Export responses to CSV/Excel
+- [ ] More field types (textarea, date, file upload)
+- [ ] Form templates and duplication
+- [ ] Conditional logic for fields
+- [ ] Email notifications on form submission
+- [ ] Custom form branding/themes
+- [ ] Advanced charts (pie, line, time-series)
+
+## Recent Changes
+**October 24, 2025**
+- ✅ Initial implementation of complete form builder MVP
+- ✅ Added form editing functionality (PATCH endpoint)
+- ✅ Implemented response analytics with charts
+- ✅ Added dark mode support
+- ✅ Comprehensive end-to-end testing completed
+- ✅ All user journeys verified and working
 
 ## User Preferences
+- Clean, professional, enterprise-friendly UI
+- Minimal, purposeful animations
+- Tidy design with consistent spacing
+- Required field validation
+- Chart-based analytics for insights
 
-Preferred communication style: Simple, everyday language.
+## Known Limitations
+1. **In-memory storage**: Data is volatile and lost on restart
+2. **No authentication**: All forms are publicly accessible
+3. **No pagination**: May have performance issues with many forms/responses
+4. **Single-instance**: Cannot scale horizontally without shared storage
 
-## System Architecture
-
-### Frontend Architecture
-
-**Framework & Build System**
-- React 18+ with TypeScript for type-safe component development
-- Vite as the build tool and development server
-- Client-side routing using Wouter for lightweight navigation
-- Path aliases configured for clean imports (`@/`, `@shared/`, `@assets/`)
-
-**State Management & Data Fetching**
-- TanStack React Query (v5) for server state management with infinite stale time
-- Custom `queryClient` with configured defaults for API communication
-- No authorization requirement (401 responses throw errors by default)
-- Form state managed through React Hook Form with Zod validation
-
-**UI Component System**
-- Shadcn/ui component library (New York style) with Radix UI primitives
-- Tailwind CSS for styling with custom design tokens
-- Design system variables for theme customization (light/dark modes)
-- Custom spacing units: 2, 3, 4, 6, 8, 12, 16 following Linear-inspired discipline
-- Typography hierarchy using Inter font family (H1-H4, body, small, tiny)
-
-**Key Design Decisions**
-- Single-column form builder for clarity
-- Responsive grid layouts for dashboard cards (1/2/3 columns)
-- Container max-widths: 7xl for dashboard, 4xl for form builder, 2xl for modals
-- Custom border radius values (9px/6px/3px)
-- Hover/active elevation states for interactive elements
-- Professional neutral color scheme with accent colors for CTAs
-
-### Backend Architecture
-
-**Server Framework**
-- Express.js with TypeScript for the REST API
-- HTTP server creation for potential WebSocket support
-- Custom middleware for request logging with JSON response capture
-- Raw body preservation for webhook verification support
-
-**API Design Pattern**
-- RESTful endpoints under `/api` prefix
-- Standard HTTP methods (GET, POST, PATCH, DELETE)
-- JSON request/response format
-- Validation using Zod schemas before database operations
-- Consistent error responses with status codes and messages
-
-**Storage Abstraction**
-- `IStorage` interface defining all data operations
-- `MemStorage` in-memory implementation for development/testing
-- Designed to swap with database implementation (Drizzle ORM ready)
-- Supports forms CRUD and responses creation/retrieval
-
-**Data Models**
-- Forms: title, description, fields (JSON array), timestamps
-- Responses: formId reference, data (JSON object), timestamp
-- FormFields: id, type (text/select/checkbox), label, required flag, options
-- UUID generation for entity IDs
-
-### External Dependencies
-
-**Database & ORM**
-- Drizzle ORM (v0.39.1) configured for PostgreSQL dialect
-- Neon Database serverless driver for connection pooling
-- Migration system configured (output to `./migrations`)
-- Schema definition using Drizzle's PostgreSQL column types (pgTable)
-- Zod integration via drizzle-zod for schema validation
-
-**UI Component Dependencies**
-- Radix UI primitives for accessible components (dialog, dropdown, select, etc.)
-- Embla Carousel for potential slideshow features
-- Lucide React for consistent iconography
-- Class Variance Authority (CVA) for variant-based component styling
-- CMDK for command palette functionality
-- date-fns for timestamp formatting
-
-**Development Tools**
-- Vite plugins: React, runtime error overlay, Replit-specific tooling
-- ESBuild for server bundle production builds
-- PostCSS with Tailwind and Autoprefixer
-- TSX for TypeScript execution in development
-
-**Third-Party Services**
-- Google Fonts CDN for Inter and JetBrains Mono typography
-- No authentication provider (open form submission model)
-- No email service integration
-- No file upload service (forms are definition-only)
-
-**Chart & Visualization**
-- Recharts library for response analytics
-- Bar charts for select field response distribution
-- Table views for raw response data inspection
-- Date formatting with date-fns for timestamps
+## Contact & Support
+For issues or questions about this application, refer to the code documentation or design guidelines.
